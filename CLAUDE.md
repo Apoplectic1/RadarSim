@@ -2,10 +2,10 @@
 
 ## Project Overview
 
-RadarSim is a Qt-based 3D radar simulation application written in C++17 with OpenGL 4.3 core rendering. It visualizes radar beams with interactive controls, featuring a floating Configuration window and a component-based architecture supporting multiple beam types. Includes GPU-accelerated ray tracing for radar cross-section (RCS) calculations.
+RadarSim is a Qt-based 3D radar simulation application written in C++17 with OpenGL 4.6 core rendering. It visualizes radar beams with interactive controls, featuring a floating Configuration window and a component-based architecture supporting multiple beam types. Includes GPU-accelerated ray tracing for radar cross-section (RCS) calculations.
 
-- **Qt Version**: 6.10.1 (with Qt5 fallback support)
-- **OpenGL**: 4.3 Core Profile (compute shaders for RCS ray tracing)
+- **Qt Version**: Qt 6.x (currently 6.11.0; version driven by `$QPATH` env var — see Build Commands)
+- **OpenGL**: 4.6 Core Profile (requires 4.3+ for compute shaders used in RCS ray tracing)
 - **Build System**: CMake 3.14+
 - **Platform**: Cross-platform (Windows, Linux, macOS)
 
@@ -16,80 +16,95 @@ RadarSim is a Qt-based 3D radar simulation application written in C++17 with Ope
 cmake --preset Qt-Debug      # Debug build
 cmake --preset Qt-Release    # Release build
 
-# Build
+# Build (post-build step auto-deploys Qt DLLs via windeployqt)
 cmake --build out/build/debug
 cmake --build out/build/release
 ```
+
+**Qt version management**:
+- `$QPATH` env var drives Qt discovery — `CMakeLists.txt` prepends it to `CMAKE_PREFIX_PATH` before `find_package`, overriding any hardcoded `QTDIR` in presets
+- `windeployqt` runs as a POST_BUILD custom command; it follows the same Qt `find_package` located, so deploy can't drift from link target
+- To bump Qt: update `QPATH` → delete `out/build/<config>` → reconfigure + build (`find_package` caches, so stale build dirs won't pick up the new Qt)
+- `QVER` is cosmetic (not referenced in the build); only `QPATH` is load-bearing
+- **Do not put `$env{...}` references in `CMakeUserPresets.json`** — Qt VS Tools regenerates that file and reverts substitutions. Env-var-driven config belongs in `CMakeLists.txt` or `CMakePresets.json`
 
 ## Project Structure
 
 ```
 RadarSim/
-├── main.cpp                    # Entry point, OpenGL context setup
-├── RadarSim.h/.cpp             # Main window with menu bar, manages floating windows
-├── ConfigurationWindow.h/.cpp  # Floating configuration window (display/beam/target options)
-├── ControlsWindow.h/.cpp       # Floating controls window (radar/target/RCS plane parameters)
-├── PopOutWindow.h/.cpp         # Pop-out window container for detached views
-├── Constants.h                 # Compile-time constants (see Constants section below)
-├── GLUtils.h                   # OpenGL error checking utilities
-├── Controls/                   # Self-contained control panel widgets
-│   ├── RadarControlsWidget.h/.cpp    # Radar controls (radius, theta, phi)
-│   ├── TargetControlsWidget.h/.cpp   # Target controls (position, rotation, scale)
-│   └── RCSPlaneControlsWidget.h/.cpp # RCS plane controls (cut type, offset, thickness)
-├── Config/                     # Settings and configuration system
-│   ├── AppSettings.h/.cpp      # Main settings manager with profile support
-│   ├── BeamConfig.h            # Beam parameters (type, width, color, opacity)
-│   ├── CameraConfig.h          # Camera state (distance, angles, focus)
-│   ├── TargetConfig.h          # Target parameters (position, rotation, scale)
-│   └── SceneConfig.h           # Scene options (radius, radar position, visibility)
-├── Beam/                       # Beam visualization module
-│   ├── RadarBeam.h/.cpp        # Base beam class (VAO/VBO/shaders)
-│   ├── ConicalBeam.h/.cpp      # Simple cone geometry (uniform intensity)
-│   ├── PhasedArrayBeam.h/.cpp  # Array beam with side lobes
-│   ├── SincBeam.h/.cpp         # Sinc² pattern with intensity falloff
-│   ├── SingleRayBeam.h/.cpp    # Diagnostic single-ray for bounce visualization
-│   └── BeamController.h/.cpp   # Component wrapper for beams
-├── RadarSceneWidget/           # OpenGL scene management
-│   ├── RadarGLWidget.h/.cpp    # Modern QOpenGLWidget with component architecture
-│   ├── SphereRenderer.h/.cpp   # Sphere/grid/axes component
-│   ├── RadarSiteRenderer.h/.cpp # Radar site dot rendering
-│   ├── RadarSceneWidget.h/.cpp # Scene container
-│   ├── CameraController.h/.cpp # View/camera controls
-│   ├── FBORenderer.h/.cpp      # Framebuffer object for pop-out windows
-│   └── TextureBlitWidget.h/.cpp # Displays FBO texture in pop-out window
-├── ModelManager/               # 3D model handling
-│   └── ModelManager.h/.cpp     # Model loading component
-├── Target/                     # Solid target visualization (for RCS calculations)
-│   ├── WireframeShapes.h       # WireframeType enum
-│   ├── WireframeTarget.h/.cpp  # Base target class (GL_TRIANGLES, edge detection)
-│   ├── WireframeTargetController.h/.cpp  # Component wrapper
-│   └── Shapes/                 # Target shape implementations
-│       ├── CubeWireframe.h/.cpp    # Solid cube (6 faces, 12 triangles)
-│       ├── CylinderWireframe.h/.cpp# Solid cylinder (caps + sides)
-│       ├── AircraftWireframe.h/.cpp# Solid fighter jet model
-│       └── SphereWireframe.h/.cpp  # Geodesic sphere (icosahedron subdivision)
-├── RCS/                        # Ray tracing types and bounce effects
-│   ├── RayTraceTypes.h         # RayTraceMode enum, BounceState struct
-│   ├── BounceEffect.h          # Abstract bounce effect interface
-│   └── BounceEffectPipeline.h/.cpp # Pipeline for chaining bounce effects
-├── Rendering/                  # Visualization renderers
-│   └── BounceRenderer.h/.cpp   # Multi-bounce ray path visualization
-├── RCSCompute/                 # GPU ray tracing for RCS calculations
-│   ├── RCSTypes.h              # GPU-aligned structs (Ray, BVHNode, Triangle, HitResult)
-│   ├── BVHBuilder.h/.cpp       # SAH-based Bounding Volume Hierarchy construction
-│   ├── RCSCompute.h/.cpp       # OpenGL 4.3 compute shader ray tracer
-│   ├── RCSSampler.h            # Abstract interface for RCS sampling
-│   ├── AzimuthCutSampler.h/.cpp    # Horizontal plane cut sampling
-│   ├── ElevationCutSampler.h/.cpp  # Vertical plane cut sampling
-│   └── SlicingPlaneRenderer.h/.cpp # Visualize sampling plane in 3D
-├── PolarPlot/                  # 2D polar RCS visualization
-│   └── PolarRCSPlot.h/.cpp     # OpenGL widget for polar RCS plot
-└── Docs/                       # Detailed documentation
-    ├── architecture.md         # Threading model, GPU pipeline, component patterns
-    ├── optimization_patterns.md # Future async/threading optimizations
-    ├── adding_features.md      # How to add beams, targets, controls, components
-    ├── ui_patterns.md          # Slider sync, window layouts, Qt patterns
-    └── shadow_system.md        # GPU shadow implementation details
+├── main.cpp                           # Entry point, OpenGL 4.6 Core context setup
+├── Common/
+│   ├── Constants.h                    # Compile-time constants (see Constants section)
+│   └── GLUtils.h                      # OpenGL error checking utilities
+├── UI/
+│   ├── MainWindow/
+│   │   ├── RadarSim.h/.cpp            # Main window with menu bar, manages floating windows
+│   │   ├── Controls/                  # Self-contained control panel widgets
+│   │   │   ├── RadarControlsWidget.h/.cpp    # Radar controls (radius, theta, phi)
+│   │   │   ├── TargetControlsWidget.h/.cpp   # Target controls (position, rotation, scale)
+│   │   │   └── RCSPlaneControlsWidget.h/.cpp # RCS plane controls (cut type, offset, thickness)
+│   │   ├── RadarPane/                 # 3D radar scene
+│   │   │   ├── RadarGLWidget.h/.cpp          # QOpenGLWidget, component host
+│   │   │   ├── RadarSceneWidget.h/.cpp       # Scene container
+│   │   │   ├── Camera/CameraController.h/.cpp
+│   │   │   ├── Sphere/SphereRenderer.h/.cpp      # Sphere/grid/axes
+│   │   │   ├── RadarSite/RadarSiteRenderer.h/.cpp # Radar site dot
+│   │   │   ├── Cones/ReflectionRenderer.h/.cpp   # Reflection lobes
+│   │   │   ├── HeatMap/HeatMapRenderer.h/.cpp    # RCS heat map overlay
+│   │   │   ├── SlicingPlane/SlicingPlaneRenderer.h/.cpp # Visualize sampling plane
+│   │   │   └── Debug/DebugRayRenderer.h/.cpp     # Debug ray visualization
+│   │   ├── RCSPane/
+│   │   │   ├── Compute/               # GPU compute shader ray tracing
+│   │   │   │   ├── RCSTypes.h                # GPU-aligned structs (Ray, BVHNode, Triangle, HitResult)
+│   │   │   │   ├── RCSCompute.h/.cpp         # OpenGL 4.3+ compute shader ray tracer
+│   │   │   │   └── BVHBuilder.h/.cpp         # SAH Bounding Volume Hierarchy
+│   │   │   ├── Sampling/
+│   │   │   │   ├── RCSSampler.h              # Abstract RCS sampling interface
+│   │   │   │   ├── AzimuthCutSampler.h/.cpp  # Horizontal plane cut sampling
+│   │   │   │   └── ElevationCutSampler.h/.cpp# Vertical plane cut sampling
+│   │   │   └── PolarPlot/PolarRCSPlot.h/.cpp # 2D polar RCS plot widget
+│   │   └── PopOutPane/                # Pop-out window support
+│   │       ├── PopOutWindow.h/.cpp
+│   │       ├── FBORenderer.h/.cpp            # FBO for pop-out texture sharing
+│   │       └── TextureBlitWidget.h/.cpp      # Displays FBO texture in pop-out window
+│   ├── ConfigurationWindow/           # Floating configuration window + settings storage
+│   │   ├── ConfigurationWindow.h/.cpp        # Floating config (display/beam/viz toggles)
+│   │   ├── AppSettings.h/.cpp                # Settings manager with profile support
+│   │   ├── BeamConfig.h                      # Beam parameters
+│   │   ├── CameraConfig.h                    # Camera state
+│   │   ├── SceneConfig.h                     # Scene options
+│   │   └── TargetConfig.h                    # Target parameters
+│   └── ControlsWindow/                # Floating controls window (hosts Controls widgets)
+│       └── ControlsWindow.h/.cpp
+├── Beam/                              # Beam geometry + shaders
+│   ├── RadarBeam.h/.cpp               # Base beam class (VAO/VBO/shaders)
+│   ├── BeamController.h/.cpp          # Component wrapper for beams
+│   ├── ConicalBeam.h/.cpp             # Simple cone geometry (uniform intensity)
+│   ├── PhasedArrayBeam.h/.cpp         # Array beam with side lobes
+│   ├── SincBeam.h/.cpp                # Sinc² pattern with intensity falloff
+│   └── SingleRayBeam.h/.cpp           # Diagnostic single-ray for bounce visualization
+├── RCS/                               # Ray tracing types and bounce effects
+│   ├── RayTraceTypes.h                # RayTraceMode enum, BounceState struct
+│   ├── BounceEffect.h                 # Abstract bounce effect interface
+│   └── BounceEffectPipeline.h/.cpp    # Pipeline for chaining bounce effects
+├── Rendering/
+│   └── BounceRenderer.h/.cpp          # Multi-bounce ray path visualization
+├── Target/                            # Solid target visualization (for RCS calculations)
+│   ├── WireframeShapes.h              # WireframeType enum
+│   ├── WireframeTarget.h/.cpp         # Base target class (GL_TRIANGLES, edge detection)
+│   ├── WireframeTargetController.h/.cpp # Component wrapper
+│   ├── Shapes/                        # Target shape implementations
+│   │   ├── CubeWireframe.h/.cpp       # Solid cube (6 faces, 12 triangles)
+│   │   ├── CylinderWireframe.h/.cpp   # Solid cylinder (caps + sides)
+│   │   ├── AircraftWireframe.h/.cpp   # Solid fighter jet model
+│   │   └── SphereWireframe.h/.cpp     # Geodesic sphere (icosahedron subdivision)
+│   └── Model/ModelManager.h/.cpp      # Model loading component
+└── Docs/                              # Detailed documentation
+    ├── architecture.md                # Threading model, GPU pipeline, component patterns
+    ├── optimization_patterns.md       # Future async/threading optimizations
+    ├── adding_features.md             # How to add beams, targets, controls, components
+    ├── ui_patterns.md                 # Slider sync, window layouts, Qt patterns
+    └── shadow_system.md               # GPU shadow implementation details
 ```
 
 ## Architecture
@@ -103,7 +118,13 @@ The project uses a component-based architecture. See `Docs/architecture.md` for 
 - **CameraController**: View transformations, mouse interaction, inertia
 - **WireframeTargetController**: Solid target shapes for RCS (with radar angle-based edge shading)
 - **RCSCompute**: GPU ray tracing for radar cross-section
+- **ReflectionRenderer**: RCS reflection lobe visualization
+- **HeatMapRenderer**: RCS heat map overlay on target surface
+- **SlicingPlaneRenderer**: Visualize the RCS sampling plane (azimuth/elevation cut)
+- **DebugRayRenderer**: Debug ray visualization
 - **BounceRenderer**: Multi-bounce ray path visualization
+- **AzimuthCutSampler / ElevationCutSampler**: RCS sampling along azimuth/elevation cuts
+- **FBORenderer**: Offscreen framebuffer for pop-out windows
 
 **Event-Driven Rendering**: No continuous render loop. Updates triggered by mouse/slider events. RCS computation runs synchronously in `paintGL()`.
 
@@ -142,22 +163,23 @@ connect(cameraController_, &CameraController::viewChanged,
 
 | Task | Files |
 |------|-------|
-| Add new beam type | `RadarBeam/RadarBeam.h` (enum), new class, factory in `createBeam()` |
-| Add new solid target | `WireframeShapes.h` (enum), new class, factory in `createTarget()` |
-| Modify radar controls | `Controls/RadarControlsWidget.cpp`, `RadarSim.cpp` |
-| Modify target controls | `Controls/TargetControlsWidget.cpp`, `RadarSim.cpp` |
-| Modify RCS plane controls | `Controls/RCSPlaneControlsWidget.cpp`, `RadarSim.cpp` |
-| Configuration options | `ConfigurationWindow.cpp`, `RadarSim.cpp` |
-| Change rendering | `RadarGLWidget.cpp` (`paintGL()`), component `render()` methods |
-| Adjust camera | `CameraController.cpp` |
-| RCS ray tracing | `RCSCompute/RCSCompute.cpp`, `BVHBuilder.cpp` |
-| RCS sampling/polar plot | `AzimuthCutSampler.cpp`, `ElevationCutSampler.cpp`, `PolarRCSPlot.cpp` |
-| Reflection lobes | `ReflectionRenderer/ReflectionRenderer.cpp` |
-| RCS heat map | `ReflectionRenderer/HeatMapRenderer.cpp` |
+| Add new beam type | `Beam/RadarBeam.h` (enum), new class, factory in `createBeam()` |
+| Add new solid target | `Target/WireframeShapes.h` (enum), new class, factory in `createTarget()` |
+| Modify radar controls | `UI/MainWindow/Controls/RadarControlsWidget.cpp`, `UI/MainWindow/RadarSim.cpp` |
+| Modify target controls | `UI/MainWindow/Controls/TargetControlsWidget.cpp`, `UI/MainWindow/RadarSim.cpp` |
+| Modify RCS plane controls | `UI/MainWindow/Controls/RCSPlaneControlsWidget.cpp`, `UI/MainWindow/RadarSim.cpp` |
+| Configuration options | `UI/ConfigurationWindow/ConfigurationWindow.cpp`, `UI/MainWindow/RadarSim.cpp` |
+| Change rendering | `UI/MainWindow/RadarPane/RadarGLWidget.cpp` (`paintGL()`), component `render()` methods |
+| Adjust camera | `UI/MainWindow/RadarPane/Camera/CameraController.cpp` |
+| RCS ray tracing | `UI/MainWindow/RCSPane/Compute/RCSCompute.cpp`, `BVHBuilder.cpp` |
+| RCS sampling / polar plot | `UI/MainWindow/RCSPane/Sampling/{Azimuth,Elevation}CutSampler.cpp`, `UI/MainWindow/RCSPane/PolarPlot/PolarRCSPlot.cpp` |
+| Reflection lobes | `UI/MainWindow/RadarPane/Cones/ReflectionRenderer.cpp` |
+| RCS heat map | `UI/MainWindow/RadarPane/HeatMap/HeatMapRenderer.cpp` |
+| Debug ray visualization | `UI/MainWindow/RadarPane/Debug/DebugRayRenderer.cpp` |
 | Bounce visualization | `Rendering/BounceRenderer.cpp`, `RCS/BounceEffectPipeline.cpp` |
-| Pop-out windows | `PopOutWindow.cpp`, `FBORenderer.cpp`, `TextureBlitWidget.cpp` |
-| Add compile-time constant | `Constants.h` |
-| Add saved setting | `Config/*Config.h`, `AppSettings.cpp`, `RadarSim.cpp` |
+| Pop-out windows | `UI/MainWindow/PopOutPane/{PopOutWindow,FBORenderer,TextureBlitWidget}.cpp` |
+| Add compile-time constant | `Common/Constants.h` |
+| Add saved setting | `UI/ConfigurationWindow/*Config.h`, `AppSettings.cpp`, `UI/MainWindow/RadarSim.cpp` |
 
 See `Docs/adding_features.md` for detailed how-to guides with code examples.
 
@@ -243,7 +265,7 @@ Both 3D scene and polar plot support pop-out via **Shift+Double-Click**. Uses FB
 
 ## Constants
 
-All compile-time constants are in `Constants.h` under `RadarSim::Constants` namespace, organized into: Mathematical, Compute, BVH, Geometry, Camera, Ray Tracing, Rendering, Shadow Map, Reflection Lobe, Heat Map, Defaults, Colors, Lighting, View, and UI sub-namespaces.
+All compile-time constants are in `Common/Constants.h` under the `RadarSim::Constants` namespace. Most are flat (`kBVHMaxLeafSize`, `kShadowMapWidth`, etc.); a few are grouped into sub-namespaces: `Defaults`, `Colors`, `Lighting`, `View`, `UI`.
 
 ## Dependencies
 

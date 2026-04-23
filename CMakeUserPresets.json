@@ -24,19 +24,19 @@
     {
       "hidden": true,
       "name": "Qt-Default",
-      "inherits": "6.10.2_msvc2022_64",
+      "inherits": "6.11.0_msvc2022_64",
       "vendor": {
         "qt-project.org/Default": {
-          "checksum": "cH20gmaAEOt5ccHf/hFE6SDnGQw="
+          "checksum": "uosvPlUH0PWfsMhXNMo3Pj59jwM="
         }
       }
     },
     {
       "hidden": true,
-      "name": "6.10.2_msvc2022_64",
+      "name": "6.11.0_msvc2022_64",
       "inherits": "Qt",
       "environment": {
-        "QTDIR": "E:/Projects/VisualStudio/Libraries/Qt/6.10.2/msvc2022_64"
+        "QTDIR": "E:/Projects/VisualStudio/Libraries/Qt/6.11.0/msvc2022_64"
       },
       "architecture": {
         "strategy": "external",
@@ -45,14 +45,14 @@
       "generator": "Ninja",
       "vendor": {
         "qt-project.org/Version": {
-          "checksum": "rZyijBXSAWspcTMFR9Po85VMprA="
+          "checksum": "X4XvfYr2lH7ZABEkEWRcgk6u0OM="
         }
       }
     }
   ],
   "vendor": {
     "qt-project.org/Presets": {
-      "checksum": "yGp1YvI/8xsy7IrJAc2DJrOjDFM="
+      "checksum": "GZxwc8CKRlm0LzBz1nSk/bCKt3M="
     }
   }
 }

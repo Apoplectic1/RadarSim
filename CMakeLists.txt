@@ -34,6 +34,14 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# Prefer QPATH env var for Qt discovery so bumping Qt only requires changing the env var.
+# Prepended to CMAKE_PREFIX_PATH so it beats any hardcoded QTDIR from CMakeUserPresets.json
+# (which Qt VS Tools regenerates and can't reliably reference env vars).
+if(DEFINED ENV{QPATH})
+    list(PREPEND CMAKE_PREFIX_PATH "$ENV{QPATH}")
+    message(STATUS "Using Qt from QPATH: $ENV{QPATH}")
+endif()
+
 # Find Qt packages
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core Gui Widgets)
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
@@ -281,4 +289,18 @@ set_target_properties(RadarSim PROPERTIES
 
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(RadarSim)
+endif()
+
+if(WIN32 AND ${QT_VERSION_MAJOR} GREATER_EQUAL 6)
+    get_target_property(_qmake_exe Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
+    get_filename_component(_qt_bin_dir "${_qmake_exe}" DIRECTORY)
+    add_custom_command(TARGET RadarSim POST_BUILD
+        COMMAND "${_qt_bin_dir}/windeployqt.exe"
+            $<IF:$<CONFIG:Debug>,--debug,--release>
+            --no-translations
+            --no-system-d3d-compiler
+            --no-opengl-sw
+            "$<TARGET_FILE:RadarSim>"
+        COMMENT "Deploying Qt runtime DLLs"
+        VERBATIM)
 endif()
