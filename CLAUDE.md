@@ -4,7 +4,7 @@
 
 RadarSim is a Qt-based 3D radar simulation application written in C++17 with OpenGL 4.6 core rendering. It visualizes radar beams with interactive controls, featuring a floating Configuration window and a component-based architecture supporting multiple beam types. Includes GPU-accelerated ray tracing for radar cross-section (RCS) calculations.
 
-- **Qt Version**: Qt 6.x (currently 6.11.0; version driven by `$QPATH` env var — see Build Commands)
+- **Qt Version**: Qt 6.x (currently 6.11.1; version driven by `$QPATH` env var — see Build Commands)
 - **OpenGL**: 4.6 Core Profile (requires 4.3+ for compute shaders used in RCS ray tracing)
 - **Build System**: CMake 3.14+
 - **Platform**: Cross-platform (Windows, Linux, macOS)
