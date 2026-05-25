@@ -27,7 +27,18 @@
       "Bash(git add *)",
       "Bash(git commit -m ' *)",
       "Bash(cmd //c 'call \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\18\\\\Enterprise\\\\Common7\\\\Tools\\\\VsDevCmd.bat\" -arch=x64 -no_logo && cmake --preset Qt-Release')",
-      "Bash(cmd //c \".\\\\_vs_helper.cmd\")"
+      "Bash(cmd //c \".\\\\_vs_helper.cmd\")",
+      "Bash(gh repo *)",
+      "Bash(git checkout *)",
+      "Bash(git merge *)",
+      "Bash(git stash *)",
+      "Bash(git push *)",
+      "Bash(git fetch *)",
+      "Bash(git ls-remote *)",
+      "Bash(gh --version)",
+      "Bash(gh auth *)",
+      "Bash(/c/Program Files/GitHub CLI/gh.exe auth *)",
+      "Bash(\"/c/Program Files/GitHub CLI/gh.exe\" api -X PATCH repos/Apoplectic1/RadarSim -f default_branch=main)"
     ]
   }
 }
