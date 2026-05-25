@@ -285,6 +285,27 @@ No external libraries beyond Qt - all math via `QMatrix4x4`, `QVector3D`, `QQuat
 - Use `qDebug()` for logging
 - Check `initializeOpenGLFunctions()` return value
 
+## README Demo GIF
+
+The README embeds a demo GIF (`Docs/demo.gif`). GitHub's README renderer **does not** resolve `<video src="relative/path.mp4">` — the sanitizer accepts the tag but won't load repo-relative sources. Only GitHub-hosted `user-attachments` URLs render inline as video. A GIF in the repo always renders.
+
+To regenerate from a screen recording (requires `ffmpeg` on PATH):
+
+```bash
+# Two-pass palette method. Adjust -t (duration), scale=WIDTH, and fps as needed.
+ffmpeg -y -t 20 -i Docs/source.mp4 \
+  -vf "fps=12,scale=1200:-1:flags=lanczos,palettegen=stats_mode=diff" \
+  Docs/_palette.png
+
+ffmpeg -y -t 20 -i Docs/source.mp4 -i Docs/_palette.png \
+  -lavfi "fps=12,scale=1200:-1:flags=lanczos [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=5" \
+  Docs/demo.gif
+
+rm Docs/_palette.png
+```
+
+Target under ~10 MB for snappy README load. Quality knobs: `bayer_scale=3` (sharper, larger) or `dither=sierra2_4a` (best quality, ~30–50% larger).
+
 ## Known Technical Debt
 
 1. ModelManager intersection testing is placeholder
