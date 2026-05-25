@@ -23,24 +23,6 @@
     },
     {
       "hidden": true,
-      "name": "6.11.0_msvc2022_64",
-      "inherits": "Qt",
-      "environment": {
-        "QTDIR": "E:/Projects/VisualStudio/Libraries/Qt/6.11.1/msvc2022_64"
-      },
-      "architecture": {
-        "strategy": "external",
-        "value": "x64"
-      },
-      "generator": "Ninja",
-      "vendor": {
-        "qt-project.org/Version": {
-          "checksum": "Fd72zJxFYbPf1ve/bA2a87xrz8g="
-        }
-      }
-    },
-    {
-      "hidden": true,
       "name": "Qt-Default",
       "inherits": "6.11.1_msvc2022_64",
       "vendor": {

@@ -21,6 +21,8 @@ cmake --build out/build/debug
 cmake --build out/build/release
 ```
 
+**From bash**: configure/build need the MSVC env loaded. Easiest: run from VS's *Developer PowerShell* (env is pre-loaded). MSYS rewrites quoted Windows paths when invoking `cmd //c`, so bash one-liners that call `VsDevCmd.bat` or `vcvars64.bat` directly are unreliable; if you need a bash-driven configure, write a small `.cmd` helper that calls `VsDevCmd.bat -arch=x64 -no_logo` then `cmake --preset ...`, and run it via `cmd //c ".\helper.cmd"`.
+
 **Qt version management**:
 - `$QPATH` env var drives Qt discovery — `CMakeLists.txt` prepends it to `CMAKE_PREFIX_PATH` before `find_package`, overriding any hardcoded `QTDIR` in presets
 - `windeployqt` runs as a POST_BUILD custom command; it follows the same Qt `find_package` located, so deploy can't drift from link target

@@ -25,7 +25,9 @@
       "Bash(cmd //c \".\\\\configure-debug.cmd\")",
       "Bash(tasklist //FI \"IMAGENAME eq devenv.exe\")",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(cmd //c 'call \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\18\\\\Enterprise\\\\Common7\\\\Tools\\\\VsDevCmd.bat\" -arch=x64 -no_logo && cmake --preset Qt-Release')",
+      "Bash(cmd //c \".\\\\_vs_helper.cmd\")"
     ]
   }
 }
