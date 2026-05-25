@@ -1,8 +1,8 @@
 # RadarSim
 
-Interactive 3D radar simulation with GPU-accelerated radar cross-section (RCS) computation. Visualizes radar beams, target reflections, and polar RCS cuts in real time. This is just a playtoy for me to learn about radar.
+Interactive 3D radar simulation with GPU-accelerated radar cross-section (RCS) computation. Visualizes radar beams, target reflections, and polar RCS cuts in real time. Althought the intent is to be physics accurate, this is really just a playtoy for me to learn about radar, GPU physics/grpahics acceleration and Qt.
 
-![RadarSim screenshot](Docs/screenshot.png)
+<video src="Docs/2026-05-25.mp4" controls width="100%"></video>
 
 ## Features
 
