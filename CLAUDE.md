@@ -26,8 +26,9 @@ cmake --build out/build/release
 **Qt version management**:
 - `$QPATH` env var drives Qt discovery — `CMakeLists.txt` prepends it to `CMAKE_PREFIX_PATH` before `find_package`, overriding any hardcoded `QTDIR` in presets
 - `windeployqt` runs as a POST_BUILD custom command; it follows the same Qt `find_package` located, so deploy can't drift from link target
-- To bump Qt: update `QPATH` → delete `out/build/<config>` → reconfigure + build (`find_package` caches, so stale build dirs won't pick up the new Qt)
-- `QVER` is cosmetic (not referenced in the build); only `QPATH` is load-bearing
+- To bump Qt: update `QPATH` (or just `QVER` if `QPATH` uses `%QVER%`) → delete `out/build/<config>` → reconfigure + build (`find_package` caches, so stale build dirs won't pick up the new Qt)
+- Verify `%QVER%` expands: `echo $env:QPATH` in a fresh PowerShell should print the resolved path, not literal `%QVER%`. If literal, re-set via System Properties GUI (not `setx`) so it stores as `REG_EXPAND_SZ`
+- `QVER` is not read by `CMakeLists.txt`; it reaches the build only via `%QVER%` expansion inside `QPATH`. Only `QPATH` is read by CMake
 - **Do not put `$env{...}` references in `CMakeUserPresets.json`** — Qt VS Tools regenerates that file and reverts substitutions. Env-var-driven config belongs in `CMakeLists.txt` or `CMakePresets.json`
 
 ## Project Structure
