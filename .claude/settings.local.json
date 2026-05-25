@@ -7,7 +7,25 @@
       "Bash(findstr:*)",
       "Bash(cmake:*)",
       "mcp__gemini__ask_gemini",
-      "Bash(cd:*)"
+      "Bash(cd:*)",
+      "Bash(\"E:/Projects/VisualStudio/Libraries/Qt/6.11.0/msvc2022_64/bin/windeployqt.exe\" --debug \"E:/Projects/VisualStudio/RadarSim/out/build/debug/RadarSim.exe\")",
+      "PowerShell(Join-Path *)",
+      "PowerShell(cmake *)",
+      "Skill(claude-md-management:revise-claude-md)",
+      "Bash([ -f \"$VSWHERE\" ])",
+      "Bash('/c/Program Files \\(x86\\)/Microsoft Visual Studio/Installer/vswhere.exe' -latest -property installationPath)",
+      "Read(//c/Program Files/Microsoft Visual Studio//**)",
+      "Bash(cmd //c 'call \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\18\\\\Enterprise\\\\VC\\\\Auxiliary\\\\Build\\\\vcvars64.bat\" >nul && cmake --preset Qt-Debug')",
+      "Bash(cmd //c 'call \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\18\\\\Enterprise\\\\VC\\\\Auxiliary\\\\Build\\\\vcvars64.bat\" x64')",
+      "Bash(MSYS2_ARG_CONV_EXCL='*' cmd //c 'call \"C:\\\\Program Files\\\\Microsoft Visual Studio\\\\18\\\\Enterprise\\\\VC\\\\Auxiliary\\\\Build\\\\vcvars64.bat\" && cmake --preset Qt-Debug')",
+      "Bash(cat)",
+      "Bash(cp /tmp/configure-debug.cmd configure-debug.cmd)",
+      "Bash(cmd //c configure-debug.cmd)",
+      "Bash(cmd //c \"configure-debug.cmd\")",
+      "Bash(cmd //c \".\\\\configure-debug.cmd\")",
+      "Bash(tasklist //FI \"IMAGENAME eq devenv.exe\")",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
