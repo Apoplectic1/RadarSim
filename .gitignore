@@ -35,9 +35,6 @@ moc_*.h
 ui_*.h
 qrc_*.cpp
 
-# Qt Resources 
-*.qrc
-
 ###############################################################################
 # Build output directories
 ###############################################################################
@@ -91,7 +88,6 @@ Thumbs.db
 
 # Qt-specific directories
 *.qmlc
-*.qml
 *.qbs
 *.qbs.user
 
